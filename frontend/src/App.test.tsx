@@ -68,9 +68,31 @@ describe('DOMAIN EXPANSION App shell and navigation', () => {
     expect(screen.getByText('Mesh')).toBeTruthy();
     expect(screen.getByText('Cluster')).toBeTruthy();
     expect(screen.getByText('Memory')).toBeTruthy();
-    expect(screen.getByText('Relationship')).toBeTruthy();
-    expect(screen.getByText('2D map')).toBeTruthy();
-    fireEvent.click(screen.getByText('Depth'));
-    expect(screen.getByText('Depth = recorded time')).toBeTruthy();
+    expect(screen.getByText('3D')).toBeTruthy();
+    fireEvent.click(screen.getByText('3D'));
+    expect(screen.getByText('WebGL 3D')).toBeTruthy();
+  });
+
+  it('keeps Challenge observation textarea expanded and directly editable when toggling edit mode', () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <App />
+      </QueryClientProvider>
+    );
+
+    fireEvent.click(screen.getByText('Challenge'));
+    const editBtn = screen.getByText('Edit text');
+    fireEvent.click(editBtn);
+
+    const textarea = screen.getByPlaceholderText('Enter an observation statement...') as HTMLTextAreaElement;
+    expect(textarea.style.flexShrink).toBe('0');
+    expect(textarea.style.minHeight).toBe('82px');
+
+    fireEvent.change(textarea, { target: { value: 'Asha moved to Koramangala on 10 December 2026.' } });
+    expect(textarea.value).toBe('Asha moved to Koramangala on 10 December 2026.');
+
+    fireEvent.click(screen.getByText('Highlight view'));
+    expect(screen.getByText('Edit text')).toBeTruthy();
   });
 });

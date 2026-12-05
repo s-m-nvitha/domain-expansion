@@ -209,7 +209,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 2 }}>
-            <span className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)', letterSpacing: '0.08em' }}>
+            <span className="section-kicker">
               MEMORY MESH · live
             </span>
             <button
@@ -351,7 +351,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
 
         {/* Recent Decisions Ledger */}
         <div>
-          <div className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 8 }}>
+          <div className="section-kicker" style={{ marginBottom: 8 }}>
             RECENT DECISIONS
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -408,75 +408,54 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           padding: '18px 18px',
           display: 'flex',
           flexDirection: 'column',
-          gap: 16,
-          overflowY: 'auto',
+          gap: 14,
+          overflow: 'hidden',
+          minHeight: 0,
         }}
       >
-        {/* Needs Attention */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)', letterSpacing: '0.08em' }}>
-              NEEDS ATTENTION
-            </span>
-            <span className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>
-              {openReviews.length} item{openReviews.length === 1 ? '' : 's'}
-            </span>
+        {/* Add a Memory (pinned fixed at top) */}
+        <div style={{ flexShrink: 0 }}>
+          <div className="section-kicker" style={{ marginBottom: 8 }}>
+            ADD A MEMORY
           </div>
-
-          {priorityReviews.slice(0, 4).map((item) => {
-            const card = formatReviewCard(item, claimsById);
-            return (
-              <div
-                key={item.id}
-                style={{
-                  background: '#111317',
-                  border: '1px solid var(--border-hairline)',
-                  borderRadius: 2,
-                  padding: '10px 12px',
-                  cursor: 'pointer',
-                }}
-                onClick={() => onInspectReview(item.id)}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <OutcomeBadge value={reviewTag(item.item_type)} />
-                  <span className="mono" style={{ fontSize: 10, color: 'var(--text-muted)' }}>{card.ageLabel}</span>
-                </div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 3 }}>
-                  {card.title}
-                </div>
-                <div style={{ fontSize: 11.5, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {card.sub}
-                </div>
-              </div>
-            );
-          })}
-
-          {openReviews.length === 0 && (
-            <div style={{ color: 'var(--text-muted)', fontSize: 12, padding: '8px 0' }}>
-              No unresolved items.
-            </div>
-          )}
-
-          <button
-            onClick={() => onNavigate('review')}
-            className="mono"
-            style={{
-              background: 'none',
-              border: 'none',
-              color: 'var(--accent-mint)',
-              fontSize: 11,
-              cursor: 'pointer',
-              textAlign: 'left',
-              padding: '2px 0',
-            }}
-          >
-            {extraCount > 0 ? `+ ${extraCount} more in Review Center →` : 'Open Review Center →'}
-          </button>
+          <div style={{ position: 'relative' }}>
+            <textarea
+              className="textarea"
+              rows={3}
+              value={quickText}
+              onChange={(e) => setQuickText(e.target.value)}
+              placeholder="Type or paste something to remember..."
+              style={{
+                background: '#0a0b0d',
+                border: '1px solid var(--border-hairline)',
+                borderRadius: 2,
+                paddingBottom: 40,
+                resize: 'none',
+              }}
+            />
+            <button
+              className="btn btn-primary"
+              style={{
+                position: 'absolute',
+                right: 10,
+                bottom: 10,
+                padding: '6px 14px',
+                borderRadius: 2,
+                fontSize: 12,
+              }}
+              onClick={() => onQuickChallenge(quickText.trim() || 'My project deadline is December 22.')}
+            >
+              Process →
+            </button>
+          </div>
+          <div className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 7 }}>
+            Opens Live Challenge so you can watch each stage.
+          </div>
         </div>
 
-        {/* Memory Health */}
-        <div style={{ borderTop: '1px solid var(--border-hairline)', paddingTop: 14 }}>
-          <div className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 10 }}>
+        {/* Memory Health (pinned below Add a Memory) */}
+        <div style={{ borderTop: '1px solid var(--border-hairline)', paddingTop: 14, flexShrink: 0 }}>
+          <div className="section-kicker" style={{ marginBottom: 10 }}>
             MEMORY HEALTH
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
@@ -505,44 +484,70 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           </div>
         </div>
 
-        {/* Add a Memory */}
-        <div style={{ borderTop: '1px solid var(--border-hairline)', paddingTop: 14, marginTop: 'auto' }}>
-          <div className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 8 }}>
-            ADD A MEMORY
+        {/* Needs Attention (independently scrollable below) */}
+        <div style={{ borderTop: '1px solid var(--border-hairline)', paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 9, flex: 1, minHeight: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+            <span className="section-kicker">
+              NEEDS ATTENTION
+            </span>
+            <span className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>
+              {openReviews.length} item{openReviews.length === 1 ? '' : 's'}
+            </span>
           </div>
-          <div style={{ position: 'relative' }}>
-            <textarea
-              className="textarea"
-              rows={4}
-              value={quickText}
-              onChange={(e) => setQuickText(e.target.value)}
-              placeholder="Type or paste something to remember..."
-              style={{
-                background: '#0a0b0d',
-                border: '1px solid var(--border-hairline)',
-                borderRadius: 2,
-                paddingBottom: 42,
-                resize: 'none',
-              }}
-            />
-            <button
-              className="btn btn-primary"
-              style={{
-                position: 'absolute',
-                right: 10,
-                bottom: 10,
-                padding: '6px 14px',
-                borderRadius: 2,
-                fontSize: 12,
-              }}
-              onClick={() => onQuickChallenge(quickText.trim() || 'My project deadline is December 22.')}
-            >
-              Process →
-            </button>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto', minHeight: 0, paddingRight: 2 }}>
+            {priorityReviews.slice(0, 4).map((item) => {
+              const card = formatReviewCard(item, claimsById);
+              return (
+                <div
+                  key={item.id}
+                  style={{
+                    background: '#111317',
+                    border: '1px solid var(--border-hairline)',
+                    borderRadius: 2,
+                    padding: '10px 12px',
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                  }}
+                  onClick={() => onInspectReview(item.id)}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                    <OutcomeBadge value={reviewTag(item.item_type)} />
+                    <span className="mono" style={{ fontSize: 10, color: 'var(--text-muted)' }}>{card.ageLabel}</span>
+                  </div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 3 }}>
+                    {card.title}
+                  </div>
+                  <div style={{ fontSize: 11.5, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {card.sub}
+                  </div>
+                </div>
+              );
+            })}
+
+            {openReviews.length === 0 && (
+              <div style={{ color: 'var(--text-muted)', fontSize: 12, padding: '8px 0' }}>
+                No unresolved items.
+              </div>
+            )}
           </div>
-          <div className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 8 }}>
-            Opens Live Challenge so you can watch each stage.
-          </div>
+
+          <button
+            onClick={() => onNavigate('review')}
+            className="mono"
+            style={{
+              background: 'none',
+              border: 'none',
+              color: 'var(--accent-mint)',
+              fontSize: 11,
+              cursor: 'pointer',
+              textAlign: 'left',
+              padding: '2px 0',
+              flexShrink: 0,
+            }}
+          >
+            {extraCount > 0 ? `+ ${extraCount} more in Review Center →` : 'Open Review Center →'}
+          </button>
         </div>
       </aside>
     </div>

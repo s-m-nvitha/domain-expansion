@@ -79,7 +79,7 @@ export const LabView: React.FC<LabViewProps> = ({ onReplayInChallenge }) => {
         <>
           {/* Dataset switcher */}
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-            <span className="mono" style={{ fontSize: 10, color: 'var(--text-muted)' }}>REPLAY SET:</span>
+            <span className="section-kicker">REPLAY SET:</span>
             {(datasetsQ.data?.datasets || []).map((ds) => (
               <button
                 key={ds.id}
@@ -299,7 +299,7 @@ export const LabView: React.FC<LabViewProps> = ({ onReplayInChallenge }) => {
           {/* Side-by-Side Visual Final Memory State Comparison */}
           <div className="panel" style={{ padding: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
-              <div className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>
+              <div className="section-kicker">
                 FINAL MEMORY STATE COMPARISON (same input sequence)
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>

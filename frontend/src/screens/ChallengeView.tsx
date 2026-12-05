@@ -305,12 +305,18 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
   const sources = metaQ.data?.sources || [];
   const scenarios = scenariosQ.data?.scenarios || [];
   const activeSource = sources.find((s) => s.id === sourceId);
+  const columnHeadingStyle: React.CSSProperties = {
+    fontSize: 10.5,
+    color: '#e6ebf2',
+    fontWeight: 600,
+    letterSpacing: '0.06em',
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '12px 18px', height: '100%', overflow: 'auto' }}>
       {/* Scenario Shelf */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
-        <span className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em' }}>
+        <span className="section-kicker">
           SCENARIO SHELF:
         </span>
         {scenarios.map((sc) => (
@@ -400,7 +406,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
         <div className="panel" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10, overflowY: 'auto', borderRadius: 2 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <div className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>INPUT AND EXTRACTION</div>
+              <div className="mono" style={columnHeadingStyle}>INPUT AND EXTRACTION</div>
               <div className="mono" style={{ fontSize: 10, color: 'var(--text-secondary)' }}>stages 1–3 · {providerInfo}</div>
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
@@ -434,10 +440,19 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
             <textarea
               className="textarea"
               rows={3}
+              autoFocus
               value={rawText}
               onChange={(e) => setRawText(e.target.value)}
               placeholder="Enter an observation statement..."
-              style={{ borderRadius: 2 }}
+              style={{
+                borderRadius: 2,
+                flexShrink: 0,
+                minHeight: 82,
+                padding: '10px 12px',
+                fontSize: 13.5,
+                lineHeight: 1.5,
+                resize: 'vertical',
+              }}
             />
           )}
 
@@ -560,7 +575,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
         {/* Column 2: Candidates & Comparison */}
         <div className="panel" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10, overflowY: 'auto', borderRadius: 2 }}>
           <div>
-            <div className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>CANDIDATES AND COMPARISON</div>
+            <div className="mono" style={columnHeadingStyle}>CANDIDATES AND COMPARISON</div>
             <div className="mono" style={{ fontSize: 10, color: 'var(--text-secondary)' }}>stages 4–6 · structured slot + temporal check</div>
           </div>
 
@@ -613,7 +628,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
           {/* Side-by-side Comparison Table across Claims */}
           {decisions.some((d) => d.comparison.length > 0) && (
             <div style={{ marginTop: 6, paddingTop: 10, borderTop: '1px solid var(--border-hairline)' }}>
-              <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 8 }}>COMPARISON</div>
+              <div className="section-kicker" style={{ marginBottom: 8 }}>COMPARISON</div>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11.5 }} className="mono">
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border-hairline)' }}>
@@ -661,7 +676,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
         {/* Column 3: Decision Cards */}
         <div className="panel" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10, overflowY: 'auto', borderRadius: 2 }}>
           <div>
-            <div className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>DECISION CARDS</div>
+            <div className="mono" style={columnHeadingStyle}>DECISION CARDS</div>
             <div className="mono" style={{ fontSize: 10, color: 'var(--text-secondary)' }}>
               stages 7–8 · {committed ? 'committed' : sentToReview ? 'sent to review' : 'review before commit'}
             </div>
@@ -698,7 +713,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
 
                 <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 10 }}>{dec.explanation}</div>
 
-                <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>RULES APPLIED</div>
+                <div className="section-kicker" style={{ marginBottom: 4 }}>RULES APPLIED</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                   {dec.rules_fired
                     .filter((r) => r.matched)
@@ -709,7 +724,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
                     ))}
                 </div>
 
-                <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 10, marginBottom: 4 }}>WHAT CHANGES IN MEMORY</div>
+                <div className="section-kicker" style={{ marginTop: 10, marginBottom: 4 }}>WHAT CHANGES IN MEMORY</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                   {dec.state_diff.map((sd, i) => (
                     <div key={i} className="mono" style={{ fontSize: 11 }}>

@@ -161,12 +161,12 @@ def build_graph_view(
 
         nodes = []
         cluster_positions = [
-            (95, 75),
-            (315, 175),
-            (725, 105),
-            (130, 410),
-            (515, 425),
-            (895, 330),
+            (60, 55),
+            (275, 130),
+            (755, 70),
+            (95, 455),
+            (520, 475),
+            (940, 355),
         ]
         # Order prominent clusters near center like the visual reference
         priority_clusters = ["Team", "Asha Rao", "Project Kestrel", "Personal", "Engineering Stack", "Outreach & Events"]
@@ -412,8 +412,8 @@ def build_graph_view(
     nodes = []
     edges = []
     col_count = 2 if len(sorted_lanes) > 2 else 1
-    col_spacing = 820
-    col_y = [50, 50]
+    col_spacing = 1080
+    col_y = [78, 78]
 
     corrob_by_target: dict[str, list[Relation]] = defaultdict(list)
     for r in relations:
@@ -421,19 +421,21 @@ def build_graph_view(
             corrob_by_target[r.target_claim_id].append(r)
 
     quarantined_links: list[tuple[str, str, ClaimVersion]] = []
+    pos_map: dict[str, tuple[int, int]] = {}
 
     for (_ent_name, _attr), lane_claims in sorted_lanes:
         ent_name, attr = _ent_name, _attr
         col = 0 if col_count == 1 else (0 if col_y[0] <= col_y[1] else 1)
-        base_x = 40 + col * col_spacing
-        base_y = col_y[col]
+        base_x = 50 + col * col_spacing
+        has_skip_arc = len([c for c in lane_claims if c.status != ClaimStatus.QUARANTINED and c.id not in dep_parent_of]) >= 3
+        base_y = col_y[col] + (56 if has_skip_arc else 0)
 
         has_deps = any(c.id in dep_parent_of for c in lane_claims)
         nodes.append({
             "id": f"hdr::{ent_name}::{attr}",
             "kind": "lane_header",
             "label": f"{ent_name.upper()} · {attr.replace('_', ' ')}" + (" and what depends on it" if has_deps else ""),
-            "position": {"x": base_x, "y": base_y - 26, "z": 0},
+            "position": {"x": base_x, "y": base_y - (72 if has_skip_arc else 28), "z": 0},
             "data": {"entity_name": ent_name, "attribute": attr},
         })
 
@@ -442,16 +444,15 @@ def build_graph_view(
         quarantined_list = [c for c in lane_claims if c.status == ClaimStatus.QUARANTINED]
         dep_children = [c for c in lane_claims if c.id in dep_parent_of]
 
-        pos_map: dict[str, tuple[int, int]] = {}
         extra_bottom = 0
 
         for idx, c in enumerate(main_chain):
             if c.status == ClaimStatus.DISPUTED and idx > 0:
-                x_pos = base_x + ((idx - 1) * 260)
-                y_pos = base_y + 115
-                extra_bottom = max(extra_bottom, 120)
+                x_pos = base_x + ((idx - 1) * 340)
+                y_pos = base_y + 155
+                extra_bottom = max(extra_bottom, 155)
             else:
-                x_pos = base_x + (idx * 260)
+                x_pos = base_x + (idx * 340)
                 y_pos = base_y
             pos_map[c.id] = (x_pos, y_pos)
             d_obj = parse_iso_date(c.valid_from or c.recorded_at[:10])
@@ -461,9 +462,10 @@ def build_graph_view(
         for q_idx, qc in enumerate(quarantined_list):
             anchor = main_chain[min(1, len(main_chain) - 1)] if main_chain else None
             ax, ay = pos_map[anchor.id] if anchor else (base_x, base_y)
-            qx = ax + q_idx * 240
-            qy = ay + 130
-            extra_bottom = max(extra_bottom, 135)
+            qx = ax + q_idx * 285
+            qy = ay + 165
+            extra_bottom = max(extra_bottom, 165)
+            pos_map[qc.id] = (qx, qy)
             d_obj = parse_iso_date(qc.valid_from or qc.recorded_at[:10])
             z_norm = round(((d_obj.toordinal() - min_ord) / span_ord) * 300, 1) if d_obj else 0.0
             nodes.append(_claim_node_dict(qc, qx, qy, z_norm))
@@ -473,9 +475,10 @@ def build_graph_view(
         for d_idx, dc in enumerate(dep_children):
             parent_id = dep_parent_of[dc.id]
             px, py = pos_map.get(parent_id, (base_x, base_y))
-            dx = px + d_idx * 235
-            dy = py + 135
-            extra_bottom = max(extra_bottom, 140)
+            dx = px + d_idx * 285
+            dy = py + 165
+            extra_bottom = max(extra_bottom, 165)
+            pos_map[dc.id] = (dx, dy)
             d_obj = parse_iso_date(dc.valid_from or dc.recorded_at[:10])
             z_norm = round(((d_obj.toordinal() - min_ord) / span_ord) * 300, 1) if d_obj else 0.0
             nodes.append(_claim_node_dict(dc, dx, dy, z_norm))
@@ -485,9 +488,9 @@ def build_graph_view(
             for cr_idx, cr in enumerate(corrobs):
                 tx, ty = pos_map[mc.id]
                 ev_id = f"evnode-{cr.id}"
-                ev_x = tx + cr_idx * 220
-                ev_y = ty + 130
-                extra_bottom = max(extra_bottom, 135)
+                ev_x = tx + cr_idx * 270
+                ev_y = ty + 165
+                extra_bottom = max(extra_bottom, 165)
                 nodes.append({
                     "id": ev_id,
                     "kind": "claim",
@@ -500,7 +503,7 @@ def build_graph_view(
                         "entity_id": mc.entity_id,
                         "entity_name": mc.entity_name,
                         "attribute": mc.attribute,
-                        "value": (cr.evidence_quote or mc.value)[:46],
+                        "value": (cr.evidence_quote or mc.value)[:36],
                         "context": mc.context,
                         "status": "current",
                         "valid_from": mc.valid_from,
@@ -532,7 +535,7 @@ def build_graph_view(
                         },
                     })
 
-        col_y[col] = base_y + 150 + extra_bottom
+        col_y[col] = base_y + 185 + extra_bottom
 
     for r in relations:
         if r.source_claim_id in filtered_ids and r.target_claim_id in filtered_ids:
@@ -540,7 +543,9 @@ def build_graph_view(
                 continue
             if relation_filter and relation_filter != "all" and r.relation_type.value != relation_filter:
                 continue
-            edges.append({
+            sp = pos_map.get(r.source_claim_id)
+            tp = pos_map.get(r.target_claim_id)
+            edge_obj: dict[str, Any] = {
                 "id": r.id,
                 "source": r.source_claim_id,
                 "target": r.target_claim_id,
@@ -554,7 +559,11 @@ def build_graph_view(
                     "evidence_quote": r.evidence_quote,
                     "created_at": r.created_at,
                 },
-            })
+            }
+            if sp and tp and sp[1] == tp[1] and abs(sp[0] - tp[0]) > 380:
+                edge_obj["source_handle"] = "top-s"
+                edge_obj["target_handle"] = "top-t"
+            edges.append(edge_obj)
 
     for anchor_id, q_id, qc in quarantined_links:
         if not relation_filter or relation_filter in {"all", "QUARANTINED_BY"}:

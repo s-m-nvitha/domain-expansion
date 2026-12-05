@@ -79,7 +79,7 @@ export const GraphInspector: React.FC<GraphInspectorProps> = ({
           <>
             <div style={{ fontSize: 15, fontWeight: 600 }}>{activeDecision.explanation}</div>
             <div className="panel-elevated" style={{ padding: 10 }}>
-              <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>INCOMING CLAIM</div>
+              <div className="section-kicker" style={{ marginBottom: 4 }}>INCOMING CLAIM</div>
               <div className="mono" style={{ fontSize: 11.5 }}>
                 {activeDecision.incoming_claim.entity_name} · {activeDecision.incoming_claim.attribute} = <b>{activeDecision.incoming_claim.value}</b> (ctx: {activeDecision.incoming_claim.context})
               </div>
@@ -88,7 +88,7 @@ export const GraphInspector: React.FC<GraphInspectorProps> = ({
               </div>
             </div>
             <div className="panel-elevated" style={{ padding: 10 }}>
-              <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>RULES FIRED</div>
+              <div className="section-kicker" style={{ marginBottom: 4 }}>RULES FIRED</div>
               {activeDecision.rules_fired.map((r) => (
                 <div key={r.rule_id} className="mono" style={{ fontSize: 11, color: r.matched ? 'var(--accent-mint)' : 'var(--text-muted)', marginBottom: 2 }}>
                   [{r.matched ? 'MATCH' : 'PASS'}] {r.rule_id}: {r.summary}
@@ -96,7 +96,7 @@ export const GraphInspector: React.FC<GraphInspectorProps> = ({
               ))}
             </div>
             <div className="panel-elevated" style={{ padding: 10 }}>
-              <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>STATE DIFF</div>
+              <div className="section-kicker" style={{ marginBottom: 4 }}>STATE DIFF</div>
               {activeDecision.state_diff.map((sd, idx) => (
                 <div key={idx} className="mono" style={{ fontSize: 11 }}>
                   • {sd.action}: {sd.summary}
@@ -151,7 +151,7 @@ export const GraphInspector: React.FC<GraphInspectorProps> = ({
         {decisionModal}
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span className="mono" style={{ fontSize: 10, color: 'var(--text-muted)' }}>RELATIONSHIP</span>
+            <span className="section-kicker">RELATIONSHIP</span>
             <span className="mono" style={{ fontSize: 10, color: 'var(--text-muted)' }}>{data.relation_id || selectedEdge.id}</span>
           </div>
           <h2 className="display-font" style={{ margin: '4px 0 6px', fontSize: 22, color: relationColor(relType) }}>
@@ -164,7 +164,7 @@ export const GraphInspector: React.FC<GraphInspectorProps> = ({
 
         {/* Connects */}
         <div>
-          <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 6 }}>CONNECTS</div>
+          <div className="section-kicker" style={{ marginBottom: 6 }}>CONNECTS</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <div
               className="panel-elevated"
@@ -204,7 +204,7 @@ export const GraphInspector: React.FC<GraphInspectorProps> = ({
 
         {/* Why It Exists */}
         <div>
-          <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 5 }}>WHY IT EXISTS</div>
+          <div className="section-kicker" style={{ marginBottom: 5 }}>WHY IT EXISTS</div>
           <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 8 }}>{data.reason}</div>
           <div style={{ display: 'grid', gridTemplateColumns: '85px 1fr', gap: '4px 8px', fontSize: 11 }}>
             <span className="mono" style={{ color: 'var(--text-muted)' }}>created by</span>
@@ -216,7 +216,7 @@ export const GraphInspector: React.FC<GraphInspectorProps> = ({
 
         {data.evidence_quote && (
           <div>
-            <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 5 }}>SUPPORTING EVIDENCE</div>
+            <div className="section-kicker" style={{ marginBottom: 5 }}>SUPPORTING EVIDENCE</div>
             <div className="panel-elevated" style={{ padding: 10, fontSize: 12.5 }}>
               "{data.evidence_quote}"
             </div>
@@ -273,6 +273,16 @@ export const GraphInspector: React.FC<GraphInspectorProps> = ({
   const span: string = claim.evidence_span || '';
   const spanIdx = span ? rawText.toLowerCase().indexOf(span.toLowerCase()) : -1;
   const refinedFrom = relations.find((r: any) => r.relation_type === 'REFINES' && r.target_claim_id === claim.id);
+  const sectionDividerStyle: React.CSSProperties = {
+    borderTop: '1px solid rgba(255, 255, 255, 0.14)',
+    paddingTop: 12,
+  };
+  const sectionHeadingStyle: React.CSSProperties = {
+    fontSize: 10.5,
+    color: '#e6ebf2',
+    fontWeight: 600,
+    letterSpacing: '0.05em',
+  };
 
   return (
     <aside
@@ -292,7 +302,7 @@ export const GraphInspector: React.FC<GraphInspectorProps> = ({
       {/* Header */}
       <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span className="mono" style={{ fontSize: 10, color: 'var(--text-muted)' }}>MEMORY</span>
+          <span className="mono" style={sectionHeadingStyle}>MEMORY</span>
           <span className="mono" style={{ fontSize: 10.5, color: 'var(--text-secondary)' }}>
             {claim.id} · v{claim.version}
           </span>
@@ -319,8 +329,8 @@ export const GraphInspector: React.FC<GraphInspectorProps> = ({
       </div>
 
       {/* Original Evidence */}
-      <div>
-        <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 5 }}>ORIGINAL EVIDENCE</div>
+      <div style={sectionDividerStyle}>
+        <div className="mono" style={{ ...sectionHeadingStyle, marginBottom: 5 }}>ORIGINAL EVIDENCE</div>
         <div className="panel-elevated" style={{ padding: 10, fontSize: 12.5 }}>
           {spanIdx >= 0 ? (
             <>
@@ -340,8 +350,8 @@ export const GraphInspector: React.FC<GraphInspectorProps> = ({
       </div>
 
       {/* Time */}
-      <div>
-        <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>TIME</div>
+      <div style={sectionDividerStyle}>
+        <div className="mono" style={{ ...sectionHeadingStyle, marginBottom: 4 }}>TIME</div>
         <div style={{ display: 'grid', gridTemplateColumns: '90px 1fr', gap: '3px 8px', fontSize: 11.5 }}>
           <span className="mono" style={{ color: 'var(--text-muted)' }}>valid from</span>
           <span className="mono">{claim.valid_from || (claim.valid_time_uncertain ? 'uncertain' : '—')}</span>
@@ -353,9 +363,9 @@ export const GraphInspector: React.FC<GraphInspectorProps> = ({
       </div>
 
       {/* Confidence */}
-      <div>
+      <div style={sectionDividerStyle}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-          <span className="mono" style={{ fontSize: 10, color: 'var(--text-muted)' }}>CONFIDENCE</span>
+          <span className="mono" style={sectionHeadingStyle}>CONFIDENCE</span>
           <span className="display-font" style={{ fontSize: 16, fontWeight: 600, color: 'var(--accent-mint)' }}>
             {Number(claim.confidence_score || 0.85).toFixed(2)} <span className="mono" style={{ fontSize: 10 }}>({claim.confidence_label})</span>
           </span>
@@ -380,8 +390,8 @@ export const GraphInspector: React.FC<GraphInspectorProps> = ({
 
       {/* Related & Dependencies */}
       {(relations.length > 0 || downstream_dependencies.reachable_claim_ids.length > 0) && (
-        <div>
-          <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 5 }}>RELATED</div>
+        <div style={sectionDividerStyle}>
+          <div className="mono" style={{ ...sectionHeadingStyle, marginBottom: 5 }}>RELATED</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             {relations.slice(0, 4).map((r: any) => {
               const otherId = r.source_claim_id === claim.id ? r.target_claim_id : r.source_claim_id;
@@ -414,8 +424,8 @@ export const GraphInspector: React.FC<GraphInspectorProps> = ({
 
       {/* Decision History */}
       {decisions.length > 0 && (
-        <div>
-          <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 5 }}>DECISION HISTORY</div>
+        <div style={sectionDividerStyle}>
+          <div className="mono" style={{ ...sectionHeadingStyle, marginBottom: 5 }}>DECISION HISTORY</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             {decisions.slice(0, 4).map((d: any) => (
               <div
@@ -432,7 +442,18 @@ export const GraphInspector: React.FC<GraphInspectorProps> = ({
         </div>
       )}
 
-      <div style={{ marginTop: 'auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      <div
+        style={{
+          marginTop: 'auto',
+          border: '1px solid rgba(255, 255, 255, 0.28)',
+          borderRadius: 3,
+          padding: 8,
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: 8,
+          background: 'rgba(255, 255, 255, 0.02)',
+        }}
+      >
         <button
           className="btn btn-primary"
           style={{ borderRadius: 2 }}
@@ -443,7 +464,11 @@ export const GraphInspector: React.FC<GraphInspectorProps> = ({
         >
           Open decision card
         </button>
-        <button className="btn" style={{ borderRadius: 2 }} onClick={() => onNavigate('timeline')}>
+        <button
+          className="btn"
+          style={{ borderRadius: 2, borderColor: 'rgba(255, 255, 255, 0.22)' }}
+          onClick={() => onNavigate('timeline')}
+        >
           View in time machine
         </button>
       </div>

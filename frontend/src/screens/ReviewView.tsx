@@ -402,7 +402,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ initialReviewId }) => {
     <div style={{ display: 'grid', gridTemplateColumns: '220px 330px 1fr', gap: 14, padding: 18, height: '100%', overflow: 'hidden' }}>
       {/* Left Queues */}
       <div className="panel" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: '0.06em' }}>
+        <div className="section-kicker" style={{ marginBottom: 6 }}>
           QUEUES
         </div>
         {queues.map((q) => (
@@ -681,7 +681,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ initialReviewId }) => {
 
               {/* WHY IT WAS NOT AUTO-RESOLVED checklist */}
               <div style={{ borderTop: '1px solid var(--border-hairline)', paddingTop: 10 }}>
-                <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 8, letterSpacing: '0.06em' }}>
+                <div className="section-kicker" style={{ marginBottom: 8 }}>
                   WHY IT WAS NOT AUTO-RESOLVED
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -706,7 +706,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ initialReviewId }) => {
 
               {/* RESOLVE AS */}
               <div style={{ borderTop: '1px solid var(--border-hairline)', paddingTop: 10 }}>
-                <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 8, letterSpacing: '0.06em' }}>
+                <div className="section-kicker" style={{ marginBottom: 8 }}>
                   RESOLVE AS
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -781,7 +781,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({ initialReviewId }) => {
 
               {/* IF YOU CHOOSE preview */}
               <div style={{ borderTop: '1px solid var(--border-hairline)', paddingTop: 10 }}>
-                <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4, letterSpacing: '0.06em' }}>
+                <div className="section-kicker" style={{ marginBottom: 4 }}>
                   IF YOU CHOOSE {resolveAction.toUpperCase().replace('_', ' ')}
                 </div>
                 <div className="mono" style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>

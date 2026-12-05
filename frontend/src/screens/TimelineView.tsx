@@ -143,7 +143,7 @@ export const TimelineView: React.FC<{ onSelectClaim: (id: string) => void }> = (
   }, [selectedLane]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '14px 18px', height: '100%', overflow: 'auto' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '14px 18px', height: '100%', overflow: 'hidden' }}>
       {/* Top Header + Presets */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
         <h1 className="display-font" style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>
@@ -205,9 +205,9 @@ export const TimelineView: React.FC<{ onSelectClaim: (id: string) => void }> = (
 
       {/* Main Content Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 330px', gap: 14, flex: 1, minHeight: 0 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0, minHeight: 0, overflowY: 'auto', paddingRight: 2, paddingBottom: 4 }}>
           {/* SVG Swimlane Timeline */}
-          <div className="panel" style={{ padding: 14, overflowX: 'auto', borderRadius: 2 }}>
+          <div className="panel" style={{ padding: 14, overflowX: 'auto', borderRadius: 2, flexShrink: 0, borderColor: 'rgba(255, 255, 255, 0.18)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <div className="mono" style={{ fontSize: 10, color: 'var(--accent-mint)', letterSpacing: '0.06em' }}>
                 VALID TIME → (click timeline axis to scrub date · click lane for Two Clocks)
@@ -406,8 +406,8 @@ export const TimelineView: React.FC<{ onSelectClaim: (id: string) => void }> = (
           </div>
 
           {/* Two Clocks Bitemporal SVG Matrix */}
-          <div className="panel" style={{ padding: 14, borderRadius: 2 }}>
-            <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 8, letterSpacing: '0.06em' }}>
+          <div className="panel" style={{ padding: 14, overflowX: 'auto', borderRadius: 2, flexShrink: 0, borderColor: 'rgba(255, 255, 255, 0.22)' }}>
+            <div className="section-kicker" style={{ marginBottom: 8 }}>
               TWO CLOCKS · {selectedLane ? `${selectedLane.entity_name} · ${selectedLane.attribute.replace(/_/g, ' ')}` : 'slot'}, as recorded (up) against valid time (across)
             </div>
             <svg viewBox="0 0 900 112" style={{ width: '100%', minWidth: 720, height: 'auto' }}>
@@ -456,9 +456,9 @@ export const TimelineView: React.FC<{ onSelectClaim: (id: string) => void }> = (
         </div>
 
         {/* Right Panel: Answer at This Point + Hindsight */}
-        <div className="panel" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto', borderRadius: 2 }}>
+        <div className="panel" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14, minHeight: 0, overflowY: 'auto', borderRadius: 2 }}>
           <div>
-            <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>ANSWER AT THIS POINT</div>
+            <div className="section-kicker">ANSWER AT THIS POINT</div>
             <div className="mono" style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 4 }}>
               On <b style={{ color: 'var(--accent-mint)' }}>{formatHumanDate(validAt)}</b>, as known on{' '}
               <b style={{ color: 'var(--accent-lavender)' }}>{knownAt ? formatHumanDate(knownAt) : 'now'}</b>:
