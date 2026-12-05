@@ -24,6 +24,7 @@ Standard chatbots, note apps, and basic vector databases treat long-term memory 
 - **Genuine Persisted Memory Graph**: Relational graph traversal (direct/transitive dependencies, revision chains, conflict paths, cycle protection) with 3 semantic zoom levels (**Mesh → Cluster → Memory**) in React Flow 12.x.
 - **Smart Uncertainty & Review Center**: Abstains rather than guessing on ambiguous entities, uncertain dates, unknown attributes, conflicting equal-tier claims, or semantic implication warnings (e.g., `"You stopped drinking coffee. Do you still like coffee?"`).
 - **Policy Replay & Synthetic Evaluation Lab**: Side-by-side comparison of `balanced-v2`, `recency-first` (newest-wins baseline), `similarity-only`, and `cautious` policies from an empty store, plus live-executed synthetic dev/test benchmarks.
+- **Multi-Mode Interactive Memory Explorer**: Explore memory through Mesh, Cluster, Memory, and Galaxy 3D visualizations. The 3D force-directed graph uses Three.js and `3d-force-graph` to visualize claim relationships, entity groupings, and memory states. Interactive graph selection connects claims and relationships to a detailed inspector showing evidence, decision history, fired rules, and state changes.
 
 ---
 
@@ -55,7 +56,7 @@ Memory Graph (Mesh/Cluster/Memory) · Bitemporal Projector · Context-Aware Retr
 ## Technology Stack
 
 - **Backend**: Python 3.12 (`py -3.12`), FastAPI, Pydantic v2, SQLite (WAL mode), `httpx`, `numpy`, `pytest`, `hypothesis`.
-- **Frontend**: React 18, Vite 6, TypeScript, React Flow 12.x (`@xyflow/react`), `d3-scale`, TanStack Query, `lucide-react`, Vitest.
+- **Frontend**: React 18, Vite 6, TypeScript, React Flow 12.x (`@xyflow/react`), `3d-force-graph`, Three.js, `three-spritetext`, `d3-scale`, TanStack Query, `lucide-react`, and Vitest.
 - **Note on Rollup on Windows**: `frontend/package.json` uses `"overrides": { "rollup": "npm:@rollup/wasm-node@4.69.3" }` so Vite and Vitest run cleanly in environments where Windows Application Control blocks unsigned native `.node` DLLs.
 - **Optional ML**:
   - Groq API (`openai/gpt-oss-20b`) via backend-only `GROQ_API_KEY` with 1 automatic retry and deterministic/manual fallback.
