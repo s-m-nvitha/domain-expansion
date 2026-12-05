@@ -385,3 +385,113 @@ def test_audit_preview_observation_lookup_and_modify_review_and_persistence(tmp_
     assert len(svc2.list_review_items(status="open")) == 0
     assert any(e.event_type.value == "REVIEW_RESOLVED" for e in svc2.list_events())
 
+
+def test_p1_query_intent_word_boundaries_avoid_false_substrings():
+    """P1 regression: 'Worker'/'version' must not trigger 'work'/'historical', while genuine standalone 'work' and 'on'/temporal words still match."""
+    from app.retrieval.retriever import parse_query_intent
+
+    svc = _make_svc()
+    svc.submit_claims(
+        raw_text="Analytics Worker uses Python 3.11.",
+        claims=[ProposedClaim(entity_name="Analytics Worker", entity_type="service", attribute="runtime_version", value="Python 3.11", valid_from="2026-08-01", evidence_span="Analytics Worker uses Python 3.11.")],
+        reported_at="2026-08-01",
+    )
+
+    entities = svc.list_entities()
+    claims = svc.list_claims()
+    known_attrs = sorted({c.attribute for c in claims})
+
+    # Must not match 'work' inside 'Worker' or 'on' inside 'version'
+    intent_worker = parse_query_intent("What Python version does Analytics Worker use?", entities, known_attrs)
+    assert intent_worker["context"] is None
+    assert intent_worker["intent_type"] == "current"
+
+    ret_worker = retrieve_memories(
+        query="What Python version does Analytics Worker use?",
+        claims=claims,
+        entities=entities,
+        events=svc.list_events(),
+        sources={s.id: s for s in svc.list_sources()},
+        observations={o.id: o for o in svc.list_observations()},
+        relations=svc.list_relations(),
+    )
+    assert [h["value"] for h in ret_worker["grouped"]["current"]] == ["Python 3.11"]
+
+    # Genuine standalone context & temporal phrases must still work
+    intent_work = parse_query_intent("What is my meeting time for work?", entities, known_attrs)
+    assert intent_work["context"] == "work"
+    assert intent_work["intent_type"] == "current"
+
+    intent_on = parse_query_intent("Where did Asha live on 2026-09-15?", entities, known_attrs)
+    assert intent_on["intent_type"] == "historical"
+
+    intent_before = parse_query_intent("What Python version did Analytics Worker use before?", entities, known_attrs)
+    assert intent_before["intent_type"] == "historical"
+
+
+def test_p2_closed_out_of_order_interval_excluded_from_default_current_retrieval():
+    """P2 regression (U-04): late-arriving historical interval with closed valid_to must not appear in grouped['current'] on default retrieval."""
+    svc = _make_svc()
+    svc.submit_claims(
+        raw_text="Payments API uses Python 3.12.",
+        claims=[ProposedClaim(entity_name="Payments API", entity_type="service", attribute="runtime_version", value="Python 3.12", valid_from="2026-11-01", evidence_span="Payments API uses Python 3.12.")],
+        source_id="src-session-chat",
+        reported_at="2026-11-01",
+        recorded_at="2026-11-01T10:00:00Z",
+    )
+    svc.submit_claims(
+        raw_text="Back in Jan 2025, Payments API ran Python 3.9.",
+        claims=[ProposedClaim(entity_name="Payments API", entity_type="service", attribute="runtime_version", value="Python 3.9", valid_from="2025-01-15", evidence_span="Payments API ran Python 3.9.")],
+        source_id="src-legacy-doc",
+        reported_at="2026-12-04",
+        recorded_at="2026-12-04T10:00:00Z",
+    )
+
+    claims = svc.list_claims()
+    entities = svc.list_entities()
+    events = svc.list_events()
+    sources = {s.id: s for s in svc.list_sources()}
+    observations = {o.id: o for o in svc.list_observations()}
+    relations = svc.list_relations()
+
+    # Default current retrieval (no valid_at): only Python 3.12 in current, Python 3.9 in historical
+    ret_default = retrieve_memories(
+        query="What Python version does Payments API use?",
+        claims=claims,
+        entities=entities,
+        events=events,
+        sources=sources,
+        observations=observations,
+        relations=relations,
+    )
+    assert [h["value"] for h in ret_default["grouped"]["current"]] == ["Python 3.12"]
+    assert [h["value"] for h in ret_default["grouped"]["historical"]] == ["Python 3.9"]
+
+    # Explicit historical valid_at inside Python 3.9's window returns Python 3.9
+    ret_2025 = retrieve_memories(
+        query="What Python version did Payments API use?",
+        claims=claims,
+        entities=entities,
+        events=events,
+        sources=sources,
+        observations=observations,
+        relations=relations,
+        valid_at="2025-06-01",
+    )
+    assert [h["value"] for h in ret_2025["grouped"]["current"]] == ["Python 3.9"]
+
+    # Explicit known_at before Python 3.9 was recorded excludes Python 3.9
+    ret_known_nov = retrieve_memories(
+        query="What Python version does Payments API use?",
+        claims=claims,
+        entities=entities,
+        events=events,
+        sources=sources,
+        observations=observations,
+        relations=relations,
+        known_at="2026-11-15",
+    )
+    assert [h["value"] for h in ret_known_nov["grouped"]["current"]] == ["Python 3.12"]
+    assert any(w["reason_code"] == "NOT_YET_RECORDED" and w["value"] == "Python 3.9" for w in ret_known_nov["why_not"])
+
+

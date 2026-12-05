@@ -49,6 +49,11 @@ def _lexical_score(query: str, text: str) -> float:
     return round(len(qt & tt) / max(len(qt), 1), 2)
 
 
+def _contains_phrase(text: str, phrase: str) -> bool:
+    """Match a keyword or multi-word phrase on word boundaries."""
+    return re.search(rf"\b{re.escape(phrase.strip())}\b", text) is not None
+
+
 def parse_query_intent(
     query: str,
     entities: list[Entity],
@@ -100,18 +105,18 @@ def parse_query_intent(
     ctx = normalize_context(explicit_context) if explicit_context else None
     if not ctx:
         for candidate_ctx in ["legacy_service", "legacy", "new_backend", "work", "mentoring", "personal"]:
-            if candidate_ctx.replace("_", " ") in low or candidate_ctx in low:
+            if _contains_phrase(low, candidate_ctx.replace("_", " ")) or _contains_phrase(low, candidate_ctx):
                 ctx = "legacy_service" if candidate_ctx == "legacy" else candidate_ctx
                 break
 
     intent_type = "current"
-    if any(w in low for w in ["conflict", "dispute", "contradict"]):
+    if re.search(r"\b(conflict\w*|disput\w*|contradict\w*)\b", low):
         intent_type = "conflicts"
-    elif any(w in low for w in ["history", "before", "used to", "was ", "previous", "on "]) or explicit_valid_at:
+    elif explicit_valid_at or re.search(r"\b(history|historical|before|used to|was|previous|previously|on)\b", low):
         intent_type = "historical"
-    elif any(w in low for w in ["change", "changed", "diff", "evolved"]):
+    elif re.search(r"\b(change\w*|diff|evolv\w*)\b", low):
         intent_type = "changes"
-    elif any(w in low for w in ["why", "explain", "decision"]):
+    elif re.search(r"\b(why|explain\w*|decision\w*)\b", low):
         intent_type = "explanations"
 
     return {
@@ -142,6 +147,19 @@ def retrieve_memories(
 
     projected = project_knowledge_as_of(claims, events, known_at=known_at)
     target_date = parse_iso_date(valid_at)
+
+    ref_date = parse_iso_date(known_at)
+    if ref_date is None:
+        candidate_dates = [
+            d
+            for p in projected.values()
+            for d in (
+                parse_iso_date(p.get("valid_from")),
+                parse_iso_date(p["claim"].recorded_at[:10]),
+            )
+            if d is not None
+        ]
+        ref_date = max(candidate_dates) if candidate_dates else None
 
     embed_model = _get_embedding_model()
     q_vec = embed_model.encode(query) if embed_model is not None else None
@@ -253,9 +271,17 @@ def retrieve_memories(
 
         item = _format_hit(c, eff_status, eff_from, eff_to, sem_score, sources, observations, rel_count_by_claim)
 
+        eff_to_date = parse_iso_date(eff_to)
+        closed_in_past = (
+            target_date is None
+            and eff_to_date is not None
+            and ref_date is not None
+            and eff_to_date < ref_date
+        )
+
         if eff_status == ClaimStatus.DISPUTED.value:
             grouped["disputed"].append(item)
-        elif eff_status == ClaimStatus.SUPERSEDED.value or proj_entry.get("corrected"):
+        elif eff_status == ClaimStatus.SUPERSEDED.value or proj_entry.get("corrected") or closed_in_past:
             grouped["historical"].append(item)
             if intent["intent_type"] == "current" and not target_date:
                 why_not.append({
@@ -263,7 +289,7 @@ def retrieve_memories(
                     "entity_name": c.entity_name,
                     "attribute": c.attribute,
                     "value": c.value,
-                    "reason_code": "SUPERSEDED_OR_CORRECTED",
+                    "reason_code": "CLOSED_VALID_TIME" if closed_in_past else "SUPERSEDED_OR_CORRECTED",
                     "explanation": f"Closed at valid_to={eff_to or 'corrected'} and moved to historical record.",
                 })
         else:
